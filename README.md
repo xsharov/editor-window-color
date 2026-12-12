@@ -4,6 +4,10 @@ Tell open Unity projects apart at a glance. A badge on the main toolbar shows th
 
 ![Unity 6.3 toolbar with the orange guild-game badge and matching Windows title bar](Documentation~/Images/toolbar.png)
 
+The badge keeps the same color in Play Mode. Unity still tints the rest of the toolbar.
+
+![The badge and title bar retain the same orange while Play Mode is active](Documentation~/Images/play-mode.png)
+
 On Windows 11 the main Editor window and floating windows with native title bars share the badge color. Here is the Package Manager window from the same project.
 
 ![Floating Package Manager window with a matching orange title bar](Documentation~/Images/floating-window.png)
@@ -15,13 +19,13 @@ Requires Unity 6.3 (6000.3) or later. The badge is available across Editor platf
 In **Window → Package Manager**, choose **+ → Install package from git URL** and paste
 
 ```text
-https://github.com/xsharov/editor-window-color.git#v1.1.0
+https://github.com/xsharov/editor-window-color.git#v1.1.1
 ```
 
 You can also add this entry to `dependencies` in `Packages/manifest.json`.
 
 ```json
-"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.1.0"
+"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.1.1"
 ```
 
 For local development, use **Install package from disk** and select this repository's `package.json`.
