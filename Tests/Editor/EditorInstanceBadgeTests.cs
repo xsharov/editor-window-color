@@ -42,6 +42,19 @@ namespace XSharov.EditorWindowColor.Tests
             Assert.That(ColorRef(badge.style.color.value), Is.EqualTo(colors.Text));
         }
 
+        [Test]
+        public void PlayModeTintIsDisabledOnlyForTheBadge()
+        {
+            var toolbar = new VisualElement();
+            var badge = new TextElement { text = "Example" };
+            toolbar.Add(badge);
+
+            EditorInstanceBadge.StyleBadge(badge, "/Work/Example", CaptionColors.ForProject("Example"));
+
+            Assert.That(badge.disablePlayModeTint, Is.True);
+            Assert.That(toolbar.disablePlayModeTint, Is.False);
+        }
+
         private static uint ColorRef(Color32 color)
         {
             return (uint)(color.r | color.g << 8 | color.b << 16);

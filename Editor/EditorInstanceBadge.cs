@@ -73,6 +73,7 @@ namespace XSharov.EditorWindowColor
 
         internal static void StyleBadge(TextElement label, string projectRoot, CaptionColors colors)
         {
+            label.disablePlayModeTint = true;
             label.enableRichText = false;
             label.tooltip = projectRoot;
             var style = label.style;
