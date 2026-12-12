@@ -2,6 +2,5 @@
   "name": "XSharov.EditorWindowColor.Editor",
   "rootNamespace": "XSharov.EditorWindowColor",
   "includePlatforms": ["Editor"],
-  "defineConstraints": ["UNITY_EDITOR_WIN"],
   "autoReferenced": false
 }

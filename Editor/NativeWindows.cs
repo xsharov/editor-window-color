@@ -1,3 +1,4 @@
+#if UNITY_EDITOR_WIN
 using System;
 using System.Runtime.InteropServices;
 
@@ -96,3 +97,4 @@ namespace XSharov.EditorWindowColor
         private static extern int DwmSetWindowAttribute(IntPtr window, Attribute attribute, ref uint value, int size);
     }
 }
+#endif

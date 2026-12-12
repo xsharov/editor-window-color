@@ -1,6 +1,6 @@
+#if UNITY_EDITOR_WIN
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +11,6 @@ namespace XSharov.EditorWindowColor
     {
         private static readonly HashSet<IntPtr> ColoredWindows = new();
         private static readonly NativeWindows.WindowEventCallback WindowEvent = OnWindowEvent;
-        private static readonly CaptionColors Colors;
         private static IntPtr _hook;
 
         static EditorWindowColor()
@@ -19,8 +18,6 @@ namespace XSharov.EditorWindowColor
             if (Application.isBatchMode || Environment.OSVersion.Version.Build < 22000)
                 return;
 
-            var projectName = Path.GetFileName(Path.GetDirectoryName(Application.dataPath));
-            Colors = CaptionColors.ForProject(projectName);
             _hook = NativeWindows.WatchWindows(WindowEvent);
             if (_hook == IntPtr.Zero)
             {
@@ -54,7 +51,7 @@ namespace XSharov.EditorWindowColor
 
         private static void Apply(IntPtr window)
         {
-            if (NativeWindows.IsEditorCaption(window) && NativeWindows.TryApply(window, Colors))
+            if (NativeWindows.IsEditorCaption(window) && NativeWindows.TryApply(window, EditorProject.Colors))
                 ColoredWindows.Add(window);
         }
 
@@ -77,3 +74,4 @@ namespace XSharov.EditorWindowColor
         }
     }
 }
+#endif

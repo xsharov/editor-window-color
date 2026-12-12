@@ -1,8 +1,8 @@
 {
   "name": "com.xsharov.editor-window-color",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Editor Window Color",
-  "description": "Distinguish Unity projects on Windows 11 by giving each project's Editor windows a consistent title bar color.",
+  "description": "Identify each Unity project by its color-coded toolbar badge and matching native title bars on Windows 11.",
   "unity": "6000.3",
   "author": {
     "name": "xsharov",

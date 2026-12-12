@@ -8,13 +8,15 @@ namespace XSharov.EditorWindowColor
 {
     internal readonly struct CaptionColors
     {
-        internal readonly uint Caption;
-        internal readonly uint Text;
+        internal readonly Color32 Background;
+        internal readonly Color32 Foreground;
+        internal uint Caption => ToColorRef(Background);
+        internal uint Text => ToColorRef(Foreground);
 
-        private CaptionColors(uint caption, uint text)
+        private CaptionColors(Color32 background, Color32 foreground)
         {
-            Caption = caption;
-            Text = text;
+            Background = background;
+            Foreground = foreground;
         }
 
         internal static CaptionColors ForProject(string projectName)
@@ -31,11 +33,16 @@ namespace XSharov.EditorWindowColor
 
         internal static CaptionColors FromColor(Color32 color)
         {
-            var caption = (uint)(color.r | color.g << 8 | color.b << 16);
+            color.a = 255;
             var luminance = 0.2126 * Linear(color.r) + 0.7152 * Linear(color.g) + 0.0722 * Linear(color.b);
             var blackContrast = (luminance + 0.05) / 0.05;
             var whiteContrast = 1.05 / (luminance + 0.05);
-            return new CaptionColors(caption, blackContrast >= whiteContrast ? 0u : 0xFFFFFFu);
+            return new CaptionColors(color, blackContrast >= whiteContrast ? Color.black : Color.white);
+        }
+
+        private static uint ToColorRef(Color32 color)
+        {
+            return (uint)(color.r | color.g << 8 | color.b << 16);
         }
 
         private static double Linear(byte channel)
