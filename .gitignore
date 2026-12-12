@@ -1,0 +1,11 @@
+.idea/
+.vs/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.user
+bin/
+obj/
+.DS_Store
+Thumbs.db

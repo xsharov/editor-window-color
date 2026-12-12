@@ -1,0 +1,15 @@
+{
+  "name": "com.xsharov.editor-window-color",
+  "version": "1.0.0",
+  "displayName": "Editor Window Color",
+  "description": "Distinguish Unity projects on Windows 11 by giving each project's Editor windows a consistent title bar color.",
+  "unity": "6000.3",
+  "author": {
+    "name": "xsharov",
+    "url": "https://github.com/xsharov"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xsharov/editor-window-color.git"
+  }
+}
