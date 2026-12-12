@@ -1,9 +1,6 @@
-#if UNITY_EDITOR_WIN
 using System;
-using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Threading;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,140 +9,71 @@ namespace XSharov.EditorWindowColor
     [InitializeOnLoad]
     internal static class EditorWindowColor
     {
-        private const int RefreshIntervalMilliseconds = 500;
-        private const uint DefaultDwmColor = 0xFFFFFFFFu;
-
-        private static readonly Color32 DarkTextColor = new Color32(31, 41, 55, 255);
-        private static readonly Color32 LightTextColor = new Color32(255, 255, 255, 255);
-        private static readonly uint ProcessId = (uint)Process.GetCurrentProcess().Id;
-        private static readonly string ProjectRoot = Path.GetDirectoryName(Application.dataPath);
-        private static readonly string ProjectName = Path.GetFileName(ProjectRoot);
-        private static readonly Color ProjectColor = GenerateColor(ProjectName);
-        private static readonly uint CaptionColor = ToColorRef((Color32)ProjectColor);
-        private static readonly uint CaptionTextColor = ToColorRef(ProjectColor.grayscale > 0.6f ? DarkTextColor : LightTextColor);
-        private static readonly EnumWindowsCallback ApplyColorCallback = ApplyColor;
-        private static readonly EnumWindowsCallback ResetColorCallback = ResetColor;
-        private static readonly object Sync = new object();
-
-        private static Timer _refreshTimer;
-        private static bool _stopped;
+        private static readonly HashSet<IntPtr> ColoredWindows = new();
+        private static readonly NativeWindows.WindowEventCallback WindowEvent = OnWindowEvent;
+        private static readonly CaptionColors Colors;
+        private static IntPtr _hook;
 
         static EditorWindowColor()
         {
-            EditorApplication.quitting -= Stop;
+            if (Application.isBatchMode || Environment.OSVersion.Version.Build < 22000)
+                return;
+
+            var projectName = Path.GetFileName(Path.GetDirectoryName(Application.dataPath));
+            Colors = CaptionColors.ForProject(projectName);
+            _hook = NativeWindows.WatchWindows(WindowEvent);
+            if (_hook == IntPtr.Zero)
+            {
+                Debug.LogWarning("Editor Window Color could not subscribe to window events.");
+                return;
+            }
+
             EditorApplication.quitting += Stop;
-            AssemblyReloadEvents.beforeAssemblyReload -= Stop;
             AssemblyReloadEvents.beforeAssemblyReload += Stop;
-            ApplyToAllWindows();
-            _refreshTimer = new Timer(Refresh, null, RefreshIntervalMilliseconds, RefreshIntervalMilliseconds);
+            if (!NativeWindows.EnumWindows(ApplyToExistingWindow, IntPtr.Zero))
+                Debug.LogWarning("Editor Window Color could not enumerate existing windows.");
         }
 
-        private static void Refresh(object state)
+        private static bool ApplyToExistingWindow(IntPtr window, IntPtr parameter)
         {
-            lock (Sync)
-            {
-                if (_stopped)
-                {
-                    return;
-                }
+            Apply(window);
+            return true;
+        }
 
-                ApplyToAllWindows();
-            }
+        private static void OnWindowEvent(IntPtr hook, uint eventType, IntPtr window, int objectId,
+            int childId, uint threadId, uint time)
+        {
+            if (hook != _hook || window == IntPtr.Zero || objectId != 0 || childId != 0)
+                return;
+
+            if (eventType == NativeWindows.WindowDestroyed)
+                ColoredWindows.Remove(window);
+            else
+                Apply(window);
+        }
+
+        private static void Apply(IntPtr window)
+        {
+            if (NativeWindows.IsEditorCaption(window) && NativeWindows.TryApply(window, Colors))
+                ColoredWindows.Add(window);
         }
 
         private static void Stop()
         {
-            _refreshTimer?.Dispose();
+            EditorApplication.quitting -= Stop;
+            AssemblyReloadEvents.beforeAssemblyReload -= Stop;
+            if (!NativeWindows.UnhookWinEvent(_hook))
+                Debug.LogWarning("Editor Window Color could not unsubscribe from window events.");
 
-            lock (Sync)
+            _hook = IntPtr.Zero;
+
+            foreach (var window in ColoredWindows)
             {
-                if (_stopped)
-                {
-                    return;
-                }
-
-                _stopped = true;
-                EnumWindows(ResetColorCallback, IntPtr.Zero);
-            }
-        }
-
-        private static void ApplyToAllWindows()
-        {
-            EnumWindows(ApplyColorCallback, IntPtr.Zero);
-        }
-
-        private static bool ApplyColor(IntPtr window, IntPtr parameter)
-        {
-            if (!BelongsToCurrentProcess(window))
-            {
-                return true;
+                if (NativeWindows.BelongsToEditor(window))
+                    NativeWindows.RestoreDefaults(window);
             }
 
-            var captionColor = CaptionColor;
-            var textColor = CaptionTextColor;
-            DwmSetWindowAttribute(window, DwmWindowAttribute.BorderColor, ref captionColor, sizeof(uint));
-            DwmSetWindowAttribute(window, DwmWindowAttribute.CaptionColor, ref captionColor, sizeof(uint));
-            DwmSetWindowAttribute(window, DwmWindowAttribute.TextColor, ref textColor, sizeof(uint));
-            return true;
+            ColoredWindows.Clear();
         }
-
-        private static bool ResetColor(IntPtr window, IntPtr parameter)
-        {
-            if (!BelongsToCurrentProcess(window))
-            {
-                return true;
-            }
-
-            var defaultColor = DefaultDwmColor;
-            DwmSetWindowAttribute(window, DwmWindowAttribute.BorderColor, ref defaultColor, sizeof(uint));
-            DwmSetWindowAttribute(window, DwmWindowAttribute.CaptionColor, ref defaultColor, sizeof(uint));
-            DwmSetWindowAttribute(window, DwmWindowAttribute.TextColor, ref defaultColor, sizeof(uint));
-            return true;
-        }
-
-        private static bool BelongsToCurrentProcess(IntPtr window)
-        {
-            GetWindowThreadProcessId(window, out var processId);
-            return processId == ProcessId;
-        }
-
-        private static Color GenerateColor(string seed)
-        {
-            const uint fnvOffsetBasis = 2166136261u;
-            const uint fnvPrime = 16777619u;
-            var hash = fnvOffsetBasis;
-
-            foreach (var character in seed.ToLowerInvariant())
-            {
-                hash = unchecked((hash ^ character) * fnvPrime);
-            }
-
-            return Color.HSVToRGB(hash % 360u / 360f, 0.72f, 0.92f);
-        }
-
-        private static uint ToColorRef(Color32 color)
-        {
-            return (uint)(color.r | color.g << 8 | color.b << 16);
-        }
-
-        private delegate bool EnumWindowsCallback(IntPtr window, IntPtr parameter);
-
-        private enum DwmWindowAttribute
-        {
-            BorderColor = 34,
-            CaptionColor = 35,
-            TextColor = 36
-        }
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr parameter);
-
-        [DllImport("user32.dll")]
-        private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr window, DwmWindowAttribute attribute, ref uint attributeValue, int attributeSize);
     }
 }
-#endif
