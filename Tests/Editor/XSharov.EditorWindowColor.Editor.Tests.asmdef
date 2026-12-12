@@ -3,7 +3,6 @@
   "rootNamespace": "XSharov.EditorWindowColor.Tests",
   "references": ["XSharov.EditorWindowColor.Editor"],
   "includePlatforms": ["Editor"],
-  "defineConstraints": ["UNITY_EDITOR_WIN"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false
 }
