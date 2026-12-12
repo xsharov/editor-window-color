@@ -1,29 +1,38 @@
 # Editor Window Color
 
-Tell open Unity projects apart by the color of their title bars. The main Editor window and floating windows with native Windows title bars share a color derived from the project folder name. Text switches between black and white for contrast.
+Tell open Unity projects apart at a glance. A badge on the main toolbar shows the project folder name. Hover over the badge to see the full path.
+
+![Unity 6.3 toolbar with the orange guild-game badge and matching Windows title bar](Documentation~/Images/toolbar.png)
+
+On Windows 11 the main Editor window and floating windows with native title bars share the badge color. Here is the Package Manager window from the same project.
+
+![Floating Package Manager window with a matching orange title bar](Documentation~/Images/floating-window.png)
 
 ## Install
 
-Requires Unity 6.3 (6000.3) or later on Windows 11. In **Window → Package Manager**, choose **+ → Install package from git URL** and paste
+Requires Unity 6.3 (6000.3) or later. The badge is available across Editor platforms. Native title bar colors require Windows 11.
+
+In **Window → Package Manager**, choose **+ → Install package from git URL** and paste
 
 ```text
-https://github.com/xsharov/editor-window-color.git#v1.0.0
+https://github.com/xsharov/editor-window-color.git#v1.1.0
 ```
 
 You can also add this entry to `dependencies` in `Packages/manifest.json`.
 
 ```json
-"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.0.0"
+"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.1.0"
 ```
 
 For local development, use **Install package from disk** and select this repository's `package.json`.
 
 ## Behavior
 
-- Colors apply automatically. Renaming the project folder can change its color. Paths and letter case do not affect it.
-- Projects with the same folder name get the same color. Different names may share a hue from the 360-color palette.
-- The package targets the current Editor process. Docked tabs and custom title bars keep their own appearance.
-- Removing the package restores the system title bar colors. Batch mode, player builds and other platforms are unaffected.
+- The badge appears on the right on first install. Use **Editor Window Color → Project Badge** in the main toolbar menu to show or hide it. Unity saves its visibility with the layout.
+- The project folder name determines the color. Letter case and parent directories do not affect it. Different names may share one of 360 hues.
+- Text switches between black and white for contrast. Long names are shortened visually and the tooltip retains the full path.
+- Only windows in the current Editor process change color. Docked tabs and custom title bars keep their own appearance.
+- Removing the package restores the system title bar colors. Batch mode and player builds are unaffected.
 
 ## Tests
 
