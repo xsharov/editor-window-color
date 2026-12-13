@@ -6,6 +6,9 @@ using UnityEngine.UIElements;
 
 namespace XSharov.EditorWindowColor
 {
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class EditorInstanceBadge
     {
         private const string ElementId = "Editor Window Color/Project Badge";
@@ -20,6 +23,11 @@ namespace XSharov.EditorWindowColor
             if (Application.isBatchMode)
                 return;
 
+#if UNITY_6000_7_OR_NEWER
+            if (EditorPrefs.GetBool(ShownKey))
+                return;
+#endif
+
             _attemptsLeft = MaxUpdateAttempts;
             EditorApplication.update -= UpdateBadge;
             EditorApplication.update += UpdateBadge;
@@ -28,9 +36,22 @@ namespace XSharov.EditorWindowColor
         [MainToolbarElement(ElementId, defaultDockPosition = MainToolbarDockPosition.Right, defaultDockIndex = 100)]
         internal static MainToolbarElement CreateToolbarElement()
         {
+#if UNITY_6000_7_OR_NEWER
+            return new MainToolbarCustomElement(CreateBadge);
+#else
             ScheduleBadgeUpdate();
             return new MainToolbarLabel(new MainToolbarContent(EditorProject.Name, EditorProject.Root));
+#endif
         }
+
+#if UNITY_6000_7_OR_NEWER
+        internal static Label CreateBadge()
+        {
+            var label = new Label(EditorProject.Name);
+            StyleBadge(label, EditorProject.Root, EditorProject.Colors);
+            return label;
+        }
+#endif
 
         private static bool TryFindOverlay(out Overlay overlay)
         {
@@ -58,6 +79,7 @@ namespace XSharov.EditorWindowColor
                 EditorPrefs.SetBool(ShownKey, true);
             }
 
+#if !UNITY_6000_7_OR_NEWER
             if (overlay.displayed)
             {
                 var label = overlay.rootVisualElement.Query<TextElement>()
@@ -67,6 +89,7 @@ namespace XSharov.EditorWindowColor
 
                 StyleBadge(label, EditorProject.Root, EditorProject.Colors);
             }
+#endif
 
             EditorApplication.update -= UpdateBadge;
         }

@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor.Toolbars;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -6,14 +7,29 @@ namespace XSharov.EditorWindowColor.Tests
 {
     public class EditorInstanceBadgeTests
     {
+#if UNITY_6000_7_OR_NEWER
+        [Test]
+        public void CustomToolbarBadgeIsStyledBeforeAttachment()
+        {
+            Assert.That(EditorInstanceBadge.CreateToolbarElement(), Is.TypeOf<MainToolbarCustomElement>());
+
+            var badge = EditorInstanceBadge.CreateBadge();
+            Assert.That(badge.text, Is.EqualTo(EditorProject.Name));
+            Assert.That(badge.tooltip, Is.EqualTo(EditorProject.Root));
+            Assert.That(badge.disablePlayModeTint, Is.True);
+            Assert.That(ColorRef(badge.style.backgroundColor.value), Is.EqualTo(EditorProject.Colors.Caption));
+            Assert.That(ColorRef(badge.style.color.value), Is.EqualTo(EditorProject.Colors.Text));
+        }
+#else
         [Test]
         public void ToolbarLabelUsesProjectFolderAndPath()
         {
             var element = EditorInstanceBadge.CreateToolbarElement();
-            Assert.That(element, Is.TypeOf<UnityEditor.Toolbars.MainToolbarLabel>());
+            Assert.That(element, Is.TypeOf<MainToolbarLabel>());
             Assert.That(element.content.text, Is.EqualTo(EditorProject.Name));
             Assert.That(element.content.tooltip, Is.EqualTo(EditorProject.Root));
         }
+#endif
 
         [Test]
         public void LongUnicodeNameStaysLiteralOnOneLineAndTooltipIncludesFullPath()

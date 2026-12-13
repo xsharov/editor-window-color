@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace XSharov.EditorWindowColor
 {
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     [InitializeOnLoad]
     internal static class EditorWindowColor
     {
