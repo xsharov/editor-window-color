@@ -21,13 +21,13 @@ Requires Unity 6.3 (6000.3) or later. The badge is available across Editor platf
 In **Window → Package Manager**, choose **+ → Install package from git URL** and paste
 
 ```text
-https://github.com/xsharov/editor-window-color.git#v1.1.2
+https://github.com/xsharov/editor-window-color.git#v1.2.0
 ```
 
 You can also add this entry to `dependencies` in `Packages/manifest.json`.
 
 ```json
-"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.1.2"
+"com.xsharov.editor-window-color": "https://github.com/xsharov/editor-window-color.git#v1.2.0"
 ```
 
 For local development, use **Install package from disk** and select this repository's `package.json`.
