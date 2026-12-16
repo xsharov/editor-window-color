@@ -12,9 +12,11 @@ On Windows 11 the main Editor window and floating windows with native title bars
 
 ![Floating Package Manager window with a matching orange title bar](Documentation~/Images/floating-window.png)
 
+**macOS support is experimental.** The package applies the badge color to standard AppKit title bars on the main Editor window and floating windows. It selects a light or dark appearance for contrast. macOS controls the final text color and inactive window effects.
+
 ## Install
 
-Requires Unity 6.3 (6000.3) or later. The badge is available across Editor platforms. Native title bar colors require Windows 11.
+Requires Unity 6.3 (6000.3) or later. The badge is available across Editor platforms. Native title bar colors are available on Windows 11 and experimentally on macOS.
 
 In **Window → Package Manager**, choose **+ → Install package from git URL** and paste
 
@@ -36,8 +38,11 @@ For local development, use **Install package from disk** and select this reposit
 - The project folder name determines the color. Letter case and parent directories do not affect it. Different names may share one of 360 hues.
 - Text switches between black and white for contrast. Long names are shortened visually and the tooltip retains the full path.
 - Only windows in the current Editor process change color. Docked tabs and custom title bars keep their own appearance.
+- On macOS, the package looks for AppKit's internal `NSTitlebarView` above the close button. If that view or its backing layer is missing, the window keeps its original appearance. This can vary across macOS versions. The package skips full-screen windows, sheets and file panels when applying colors.
 - Removing the package restores the system title bar colors. Batch mode and player builds are unaffected.
 
 ## Tests
 
 Add `"testables": ["com.xsharov.editor-window-color"]` at the top level of the consuming project's `Packages/manifest.json` to expose the package tests. Run `XSharov.EditorWindowColor.Editor.Tests` in the EditMode tab of Unity Test Runner.
+
+Run the macOS title bar tests with the main Editor window visible and out of full screen. They check the native layer color, the title bar appearance and restoration after repeated updates. They skip batch mode.

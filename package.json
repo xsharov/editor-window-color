@@ -2,7 +2,7 @@
   "name": "com.xsharov.editor-window-color",
   "version": "1.1.2",
   "displayName": "Editor Window Color",
-  "description": "Identify each Unity project by its color-coded toolbar badge and matching native title bars on Windows 11.",
+  "description": "Identify each Unity project by its color-coded toolbar badge and matching native title bars on Windows 11 and macOS (experimental).",
   "unity": "6000.3",
   "author": {
     "name": "xsharov",
